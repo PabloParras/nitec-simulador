@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora de Ahorro y Rentabilidad | NITEC Solutions</title>
+  <title>Calculadora de Ahorro y Rentabilidad | NITEC</title>
   <meta name="description" content="Plataforma de Inteligencia Artificial para ingeniería y arquitectura. Partición algorítmica de expedientes, verificación de cajetines y homologación conforme a normativa BOJA.">
   <meta name="keywords" content="IA ingeniería, gestión documental BOJA, partición de expedientes, visado colegial, arquitectura Málaga, NITEC One">
   <meta name="author" content="NITEC Solutions">
@@ -114,28 +114,8 @@
     }
     .terminal-font { font-family: 'JetBrains Mono', monospace; }
   </style>
-
   <script>
     document.documentElement.classList.add('dark');
-    
-    function toggleTheme() {
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-      }
-      updateThemeButton();
-    }
-
-    function updateThemeButton() {
-      const icons = document.querySelectorAll('.theme-icon-indicator');
-      const isDark = document.documentElement.classList.contains('dark');
-      icons.forEach(icon => {
-        icon.innerText = isDark ? '☀️' : '🌙';
-      });
-    }
 
     function toggleMobileMenu() {
       const menu = document.getElementById('mobile-menu');
@@ -148,11 +128,9 @@
         icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>';
       }
     }
-
-    document.addEventListener('DOMContentLoaded', updateThemeButton);
   </script>
 </head>
-<body class="selection:bg-sky-500 selection:text-white overflow-x-hidden">
+<body class="bg-[#0b1120] text-slate-100 selection:bg-sky-500 selection:text-white overflow-x-hidden">
   <!-- ================= NAVEGACIÓN SUPERIOR (ESTILO ASTRA NITEC) ================= -->
   <header class="sticky top-0 z-50 bg-[#212B37] border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[88px] flex items-center justify-between">
@@ -210,9 +188,9 @@
     </div>
   </div>
 
-  <main class="flex-1">
+  <main class="flex-1 bg-[#0b1120]">
   <!-- ================= CALCULADORA DE RENTABILIDAD & ROI ================= -->
-  <section id="calculadora" class="py-20 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 scroll-mt-24">
+  <section id="calculadora" class="py-16 bg-[#0b1120] scroll-mt-24">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div class="text-center mb-10">
@@ -275,7 +253,7 @@
             ¿Quieres auditar un expediente real de tu estudio y certificar este ahorro sin compromiso?
           </div>
           <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
-            <a href="simulador.html" class="px-4 py-2.5 rounded-xl font-bold text-xs border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Abrir Simulador BOJA →</a>
+            <a href="simulador.html" class="px-4 py-2.5 rounded-xl font-bold text-xs border border-slate-600 text-slate-200 hover:bg-slate-700 transition">Abrir Simulador BOJA →</a>
             <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 shrink-0 transition">
             Solicitar Auditoría Gratuita
           </a>
