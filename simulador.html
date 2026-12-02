@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth overflow-x-hidden">
+<html lang="es" class="dark scroll-smooth overflow-x-hidden">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -95,11 +95,7 @@
   </style>
 
   <script>
-    if (localStorage.theme === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      document.documentElement.classList.add('dark');
-    }
+    document.documentElement.classList.add('dark');
     
     function toggleTheme() {
       if (document.documentElement.classList.contains('dark')) {
@@ -134,49 +130,46 @@
   </script>
 </head>
 <body class="selection:bg-sky-500 selection:text-white overflow-x-hidden">
-
-  <!-- ================= NAVEGACIÓN SUPERIOR ================= -->
-  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
-      <!-- Logotipo oficial adaptable -->
-      <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="flex items-center mr-6 sm:mr-10 shrink-0" title="NITEC Solutions">
-        <img src="logo_nitec_solutions_darktext.png" alt="NITEC Solutions" class="h-9 sm:h-11 w-auto object-contain block dark:hidden transition-transform hover:scale-105">
-        <img src="logo_nitec_solutions.png" alt="NITEC Solutions" class="h-9 sm:h-11 w-auto object-contain hidden dark:block transition-transform hover:scale-105">
+  <!-- ================= NAVEGACIÓN SUPERIOR (ESTILO ASTRA NITEC) ================= -->
+  <header class="sticky top-0 z-50 bg-[#212B37] border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[88px] flex items-center justify-between">
+      <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="flex items-center gap-3.5 shrink-0" title="NITEC · Inicio">
+        <img src="logo_nitec_solutions_sphere.png" alt="NITEC" class="h-11 w-auto object-contain">
+        <span class="text-xl font-extrabold tracking-wide text-white">NITEC</span>
       </a>
 
-      <!-- Menú de Enlaces entre páginas -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700 dark:text-slate-300">
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Inicio</a>
-        <a href="simulador.html" class="text-sky-600 dark:text-sky-400 font-bold flex items-center gap-1">
-          <span>Simulador BOJA</span>
-          <span class="text-xs">↗</span>
-        </a>
-        <a href="calculadora.html" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Calculadora ROI</a>
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Equipo</a>
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Contacto</a>
+      <nav class="hidden lg:flex items-center gap-8 text-xs sm:text-sm font-bold uppercase tracking-wider">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="text-white hover:text-[#38bdf8] transition-colors">INICIO</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="text-white hover:text-[#38bdf8] transition-colors">EQUIPO</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="text-white hover:text-[#38bdf8] transition-colors">CONTACTO</a>
+        <a href="simulador.html" class="text-[#0ea5e9] font-bold">SIMULADOR BOJA</a>
       </nav>
 
-      <!-- Botones de Acción y Selector de Modo Claro/Oscuro -->
       <div class="flex items-center gap-3 shrink-0">
-        
-        <!-- Toggle Modo Claro / Oscuro -->
-        <button onclick="toggleTheme()" id="btn-theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Cambiar tema Claro / Oscuro">
-          <span id="theme-icon" class="text-sm font-mono font-bold">🌙</span>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hidden sm:inline-flex items-center justify-center px-7 py-3 border border-slate-400/70 text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-[#212B37] transition">
+          SOLICITAR DEMO
+        </a>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 border border-slate-400/50 text-white hover:bg-white/10 transition" aria-label="Abrir menú de navegación">
+          <svg id="mobile-menu-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
         </button>
-
-        <!-- LinkedIn -->
-        <a href="https://www.linkedin.com/company/nitecsolutions/about/?viewAsMember=true" target="_blank" rel="noopener noreferrer" title="LinkedIn NITEC Solutions" class="hidden sm:flex p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition items-center justify-center">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-        </a>
-
-        <!-- Botón Contactar -->
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 shadow-sm transition">
-          <span>Contactar</span>
-        </a>
-
       </div>
+    </div>
 
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-[#212B37] px-4 pt-3 pb-5 space-y-2">
+      <div class="flex flex-col space-y-1.5 text-xs font-bold uppercase tracking-wider">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="px-3 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/60 transition">INICIO</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="px-3 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/60 transition">EQUIPO</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="px-3 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/60 transition">CONTACTO</a>
+        <a href="simulador.html" class="px-3 py-2.5 rounded-lg bg-slate-800/80 text-[#38bdf8] font-bold">SIMULADOR BOJA</a>
+        <a href="calculadora.html" class="px-3 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/60 transition">CALCULADORA ROI</a>
+      </div>
+      <div class="pt-3 border-t border-white/10">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="block w-full py-2.5 text-center text-xs font-bold uppercase tracking-wider border border-slate-400/70 text-white hover:bg-white hover:text-[#212B37] transition">
+          SOLICITAR DEMO
+        </a>
+      </div>
     </div>
   </header>
 
@@ -488,28 +481,9 @@
   </section>
 
   </main>
-
-  <!-- ================= PIE DE PÁGINA ================= -->
-  <footer class="mt-auto py-12 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-xs transition-colors">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-      
-      <div class="flex items-center gap-4">
-        <img src="logo_nitec_solutions_darktext.png" alt="NITEC Solutions" class="h-8 w-auto block dark:hidden">
-        <img src="logo_nitec_solutions.png" alt="NITEC Solutions" class="h-8 w-auto hidden dark:block">
-        <span class="text-slate-400">|</span>
-        <span class="text-slate-500 dark:text-slate-400">© 2026 NITEC Solutions · Todos los derechos reservados.</span>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 text-slate-600 dark:text-slate-400 font-medium">
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400">Inicio</a>
-        <a href="simulador.html" class="hover:text-sky-600 dark:hover:text-sky-400">Simulador BOJA ↗</a>
-        <a href="calculadora.html" class="hover:text-sky-600 dark:hover:text-sky-400">Calculadora ROI</a>
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="hover:text-sky-600 dark:hover:text-sky-400">Equipo</a>
-        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hover:text-sky-600 dark:hover:text-sky-400">Contacto</a>
-        <a href="mailto:nitecsolutionses@gmail.com" class="hover:text-sky-600 dark:hover:text-sky-400">nitecsolutionses@gmail.com</a>
-      </div>
-
-    </div>
+  <!-- ================= PIE DE PÁGINA (ESTILO ASTRA NITEC) ================= -->
+  <footer class="mt-auto py-8 bg-[#212B37] text-center text-sm text-slate-200">
+    <div class="max-w-7xl mx-auto px-4">Derechos de autor © 2026 NITEC</div>
   </footer>
 
   <script>
