@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth overflow-x-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador BOJA | NITEC One</title>
+  <meta name="description" content="Consola técnica interactiva para la partición y homologación de proyectos urbanísticos conforme a normativa BOJA.">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --brand: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-light: #e0f2fe;
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --muted-foreground: #64748b;
+      --border: #e2e8f0;
+    }
+    .dark {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-subtle: #1e293b;
+      --border-color: #27354f;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --brand: #38bdf8;
+      --brand-hover: #0284c7;
+      --brand-light: rgba(56, 189, 248, 0.12);
+      --background: #090d16;
+      --foreground: #f8fafc;
+      --card: #0f172a;
+      --card-hover: #1e293b;
+      --muted-foreground: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .bg-grid-light {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    }
+    .dark .bg-grid-light {
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+    .terminal-font { font-family: 'JetBrains Mono', monospace; }
+  </style>
+
+  <script>
+    if (localStorage.theme === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+    
+    function toggleTheme() {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.theme = 'light';
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.theme = 'dark';
+      }
+      updateThemeButton();
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const icon = document.getElementById('mobile-menu-icon');
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d=\"M6 18L18 6M6 6l12 12\"/>';
+      } else {
+        menu.classList.add('hidden');
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d=\"M4 6h16M4 12h16M4 18h16\"/>';
+      }
+    }
+
+    function updateThemeButton() {
+      const icon = document.getElementById('theme-icon');
+      if (icon) {
+        icon.innerText = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', updateThemeButton);
+  </script>
+</head>
+<body class="selection:bg-sky-500 selection:text-white overflow-x-hidden">
+
+  <!-- ================= NAVEGACIÓN SUPERIOR ================= -->
+  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logotipo oficial adaptable -->
+      <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="flex items-center mr-6 sm:mr-10 shrink-0" title="NITEC Solutions">
+        <img src="assets/logo_nitec_solutions_darktext.png" alt="NITEC Solutions" class="h-9 sm:h-11 w-auto object-contain block dark:hidden transition-transform hover:scale-105">
+        <img src="assets/logo_nitec_solutions.png" alt="NITEC Solutions" class="h-9 sm:h-11 w-auto object-contain hidden dark:block transition-transform hover:scale-105">
+      </a>
+
+      <!-- Menú de Enlaces entre páginas -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Inicio</a>
+        <a href="simulador.html" class="text-sky-600 dark:text-sky-400 font-bold flex items-center gap-1">
+          <span>Simulador BOJA</span>
+          <span class="text-xs">↗</span>
+        </a>
+        <a href="calculadora.html" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Calculadora ROI</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Equipo</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Contacto</a>
+      </nav>
+
+      <!-- Botones de Acción y Selector de Modo Claro/Oscuro -->
+      <div class="flex items-center gap-3 shrink-0">
+        
+        <!-- Toggle Modo Claro / Oscuro -->
+        <button onclick="toggleTheme()" id="btn-theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Cambiar tema Claro / Oscuro">
+          <span id="theme-icon" class="text-sm font-mono font-bold">🌙</span>
+        </button>
+
+        <!-- LinkedIn -->
+        <a href="https://www.linkedin.com/company/nitecsolutions/about/?viewAsMember=true" target="_blank" rel="noopener noreferrer" title="LinkedIn NITEC Solutions" class="hidden sm:flex p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition items-center justify-center">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+        </a>
+
+        <!-- Botón Contactar -->
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 shadow-sm transition">
+          <span>Contactar</span>
+        </a>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Breadcrumbs -->
+  <div class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400">Inicio</a>
+        <span>/</span>
+        <span class="text-slate-900 dark:text-white font-bold">Simulador del Pipeline Multi-Agente BOJA</span>
+      </div>
+      <div class="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+        Caso de estudio: <strong class="text-slate-700 dark:text-slate-200">EdP (Málaga)</strong> · Normativa: <strong class="text-emerald-600 dark:text-emerald-400">BOJA 2026</strong>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-1 py-8 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+    
+    <div class="mb-8 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Consola Técnica de Homologación Telemática</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-xs mt-1 leading-relaxed max-w-3xl">
+          Demostración interactiva de los agentes FIND, FLOW y TRANSIT. Introduce cualquier municipio andaluz o límite en MB para ver la partición automática y el árbol de carpetas normalizado.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Motor Operativo</span>
+        </span>
+      </div>
+    </div>
+
+    <section id="demo" class="max-w-6xl mx-auto px-6 py-12 scroll-mt-24">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm">
+      
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800 text-xs font-mono font-bold uppercase tracking-wider mb-2"><span>Consola Técnica de Homologación BOJA</span></div>
+        <h2 class="text-3xl font-black">Demo Interactiva con Control Completo de Parámetros</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1 max-w-2xl mx-auto">
+          Elige cualquier opción mediante los <strong>desplegables predefinidos</strong> o utiliza la opción <strong>«Personalizado / A mano»</strong> para introducir tus propios municipios, códigos INE, límites en MB o tipos de proyecto del BOJA.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Controles de Configuración Completa (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-5 space-y-4 text-xs">
+            
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+              <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)] text-[10px]">Configuración del Expediente</span>
+              <span class="text-cyan-500 text-[10px] font-semibold">100% Personalizable</span>
+            </div>
+
+            <!-- 1. MUNICIPIO (Desplegable + Manual) -->
+            <div>
+              <label class="block font-bold text-[var(--foreground)] mb-1 flex justify-between">
+                <span>Municipio de Destino</span>
+                <span id="badge-ine" class="font-mono text-cyan-500 font-semibold">INE: 29067</span>
+              </label>
+              
+              <select id="sim-municipio" onchange="alCambiarMunicipio()" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                <option value="Málaga" data-ine="29067" data-mb="25">Málaga (INE: 29067 · Sugerido: 25 MB)</option>
+                <option value="Sevilla" data-ine="41091" data-mb="15">Sevilla (INE: 41091 · Sugerido: 15 MB)</option>
+                <option value="Marbella" data-ine="29069" data-mb="20">Marbella (INE: 29069 · Sugerido: 20 MB)</option>
+                <option value="Córdoba" data-ine="14021" data-mb="20">Córdoba (INE: 14021 · Sugerido: 20 MB)</option>
+                <option value="Granada" data-ine="18087" data-mb="10">Granada (INE: 18087 · Sugerido: 10 MB)</option>
+                <option value="Almería" data-ine="04013" data-mb="15">Almería (INE: 04013 · Sugerido: 15 MB)</option>
+                <option value="Jaén" data-ine="23050" data-mb="20">Jaén (INE: 23050 · Sugerido: 20 MB)</option>
+                <option value="Huelva" data-ine="21041" data-mb="25">Huelva (INE: 21041 · Sugerido: 25 MB)</option>
+                <option value="Coín" data-ine="29042" data-mb="30">Coín (INE: 29042 · Sugerido: 30 MB)</option>
+                <option value="Jerez de la Frontera" data-ine="11020" data-mb="20">Jerez de la Frontera (INE: 11020)</option>
+                <option value="Dos Hermanas" data-ine="41038" data-mb="20">Dos Hermanas (INE: 41038)</option>
+                <option value="MANUAL">[Introducir a mano otro municipio...]</option>
+              </select>
+
+              <!-- Panel Manual Municipio (Oculto por defecto) -->
+              <div id="panel-mun-manual" class="hidden mt-2 p-3 rounded-xl bg-[var(--card)] border border-cyan-500/30 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <span class="text-[10px] text-[var(--muted-foreground)] block">Nombre Municipio:</span>
+                    <input type="text" id="mun-manual-nombre" value="Vélez-Málaga" oninput="alEditarMunManual()" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs font-semibold">
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-[var(--muted-foreground)] block">Código INE (5 dígitos):</span>
+                    <input type="text" id="mun-manual-ine" value="29094" oninput="alEditarMunManual()" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs font-mono font-semibold text-cyan-500">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. CAPACIDAD MÁXIMA DEL AYUNTAMIENTO (Desplegable + Manual + Slider) -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-bold text-[var(--foreground)] flex items-center gap-1">
+                  <span>Capacidad Máxima de Archivo</span>
+                </label>
+                <span id="lbl-mb-val" class="font-mono font-extrabold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">25 MB</span>
+              </div>
+
+              <!-- Selector rápido o manual -->
+              <div class="grid grid-cols-2 gap-2 mb-2">
+                <select id="sel-modo-limite" onchange="alCambiarModoLimite()" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">
+                  <option value="10">10 MB (Estricto)</option>
+                  <option value="15">15 MB (Sede media)</option>
+                  <option value="20">20 MB</option>
+                  <option value="25" selected>25 MB (Estándar)</option>
+                  <option value="30">30 MB</option>
+                  <option value="50">50 MB (Alta cap.)</option>
+                  <option value="100">100 MB</option>
+                  <option value="MANUAL">[A mano en MB...]</option>
+                </select>
+
+                <!-- Campo manual de MB -->
+                <div class="flex items-center gap-1">
+                  <input type="number" id="input-mb-manual" min="1" max="250" value="25" oninput="alEscribirMbManual(this.value)" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-2 py-1.5 text-xs font-mono font-bold text-center">
+                  <span class="text-[10px] text-[var(--muted-foreground)]">MB</span>
+                </div>
+              </div>
+
+              <!-- Slider para ajuste fino -->
+              <input type="range" id="slider-mb" min="5" max="100" step="1" value="25" oninput="alMoverSliderMb(this.value)" class="w-full accent-cyan-500 cursor-pointer">
+
+              <!-- Panel reactivo de impacto en tiempo real -->
+              <div id="panel-impacto-limite" class="mt-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                  <span class="font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span>Diagnóstico en tiempo real:</span>
+                  </span>
+                  <span id="badge-total-origen" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">12 archivos · 447.5 MB</span>
+                </div>
+                <p id="txt-impacto-limite" class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+                  Con límite de <strong class="text-cyan-400 font-bold">25 MB</strong>: <strong class="text-amber-400 font-bold">7 archivos</strong> exceden y se particionan en <strong class="text-amber-400 font-bold">22 tomos</strong>. <strong class="text-emerald-400 font-bold">5</strong> cumplen íntegros.
+                </p>
+                <button type="button" onclick="toggleExpedienteOrigen()" class="mt-2 text-[10px] font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition cursor-pointer">
+                  <span id="btn-toggle-exp-txt">Ver expediente de entrada (12 archivos · 447.5 MB) ▾</span>
+                </button>
+                <div id="lista-archivos-origen" class="hidden mt-2.5 pt-2.5 border-t border-[var(--border)] max-h-48 overflow-y-auto space-y-1 text-[10px] terminal-font pr-1">
+                  <!-- Se genera dinámicamente con JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. TIPO DE PROYECTO (Todas las Opciones del BOJA + Manual) -->
+            <div>
+              <label class="block font-bold text-[var(--foreground)] mb-1">Tipo de Instrumento (BOJA / Urbanismo)</label>
+              <select id="sim-tipo" onchange="alCambiarTipoProyecto()" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                
+                <optgroup label="Planeamiento de Desarrollo (BOJA)">
+                  <option value="ED" selected>ED · Estudio de Detalle</option>
+                  <option value="PP">PP · Plan Parcial de Ordenación</option>
+                  <option value="PERI">PERI · Plan Especial de Reforma Interior</option>
+                  <option value="PE">PE · Plan Especial (Protección / Infraestructuras)</option>
+                  <option value="PCD">PCD · Plan de Conservación y Dotaciones</option>
+                </optgroup>
+
+                <optgroup label="Planeamiento General (BOJA)">
+                  <option value="PGOM">PGOM · Plan General de Ordenación Municipal</option>
+                  <option value="POU">POU · Plan de Ordenación Urbana</option>
+                  <option value="PUI">PUI · Plan Urbano Intermedio</option>
+                  <option value="PGOU">PGOU · Plan General Ordenación Urbana</option>
+                </optgroup>
+
+                <optgroup label="Gestión y Urbanización">
+                  <option value="PR">PR · Proyecto de Reparcelación</option>
+                  <option value="PU">PU · Proyecto de Urbanización</option>
+                  <option value="PO">PO · Proyecto de Obras Ordinarias</option>
+                </optgroup>
+
+                <optgroup label="Edificación y Licencias">
+                  <option value="PB">PB · Proyecto Básico</option>
+                  <option value="PE_EDIF">PE · Proyecto de Ejecución de Edificación</option>
+                  <option value="PBE">PBE · Proyecto Básico y de Ejecución</option>
+                  <option value="AFO">AFO · Asimilado Fuera de Ordenación</option>
+                </optgroup>
+
+                <optgroup label="Personalizado">
+                  <option value="MANUAL">[Introducir a mano otro tipo de proyecto...]</option>
+                </optgroup>
+              </select>
+
+              <!-- Campo Manual Tipo Proyecto -->
+              <div id="panel-tipo-manual" class="hidden mt-2 p-2.5 rounded-xl bg-[var(--card)] border border-indigo-500/30">
+                <span class="text-[10px] text-[var(--muted-foreground)] block mb-1">Sigla / Código del Instrumento:</span>
+                <input type="text" id="tipo-manual-txt" value="PRI" placeholder="Ej. PRI, PSTA, MOD_ED" oninput="alEditarTipoManual()" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs font-mono font-bold uppercase text-indigo-400">
+              </div>
+            </div>
+
+            <!-- 4. FASE DE TRAMITACIÓN Y SUBÁMBITO (Desplegables + Manual) -->
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-[var(--foreground)] mb-1">Fase Administrativa</label>
+                <select id="sim-fase" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">
+                  <option value="AD" selected>AD · Aprobación Definitiva</option>
+                  <option value="AI">AI · Aprobación Inicial</option>
+                  <option value="AP">AP · Aprobación Provisional</option>
+                  <option value="TR">TR · Texto Refundido</option>
+                  <option value="AV">AV · Avance / Borrador</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-[var(--foreground)] mb-1">Subámbito / Sector</label>
+                <input type="text" id="sim-subambito" value="UE04" placeholder="Ej. UE04, SECTOR_1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold uppercase">
+              </div>
+            </div>
+
+            <!-- Botón de Ejecución -->
+            <button id="btn-simular" onclick="ejecutarDemo()" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-600 via-indigo-600 to-emerald-600 hover:opacity-95 shadow-lg active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer mt-2 text-sm">
+              <span id="sim-btn-text">▶ Iniciar Proceso Multi-Agente</span>
+            </button>
+          </div>
+
+          <!-- Mini Terminal en Vivo -->
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 h-52 flex flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Terminal de Eventos en Vivo
+            </span>
+            <div id="sim-logs" class="flex-1 overflow-y-auto text-xs terminal-font space-y-1 text-[var(--muted-foreground)]">
+              <div class="text-cyan-500">> Nitec ONE listo. Personaliza cualquier parámetro y pulsa "Iniciar"...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualizador de los 3 Agentes y Expediente Homologado (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          
+          <!-- Las 3 Tarjetas de Estado de los Agentes -->
+          <div class="grid grid-cols-3 gap-3">
+            <div id="demo-find" class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3.5 transition-all text-center">
+              <span class="text-[10px] font-bold text-cyan-500 block">1. FIND</span>
+              <span id="st-find" class="text-xs font-medium text-[var(--muted-foreground)]">En espera</span>
+              <div class="w-full bg-[var(--card)] h-1 rounded-full mt-2 overflow-hidden">
+                <div id="bar-find" class="bg-cyan-500 h-full w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <div id="demo-flow" class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3.5 transition-all text-center">
+              <span class="text-[10px] font-bold text-purple-500 block">2. FLOW</span>
+              <span id="st-flow" class="text-xs font-medium text-[var(--muted-foreground)]">En espera</span>
+              <div class="w-full bg-[var(--card)] h-1 rounded-full mt-2 overflow-hidden">
+                <div id="bar-flow" class="bg-purple-500 h-full w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <div id="demo-transit" class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3.5 transition-all text-center">
+              <span class="text-[10px] font-bold text-emerald-500 block">3. TRANSIT</span>
+              <span id="st-transit" class="text-xs font-medium text-[var(--muted-foreground)]">En espera</span>
+              <div class="w-full bg-[var(--card)] h-1 rounded-full mt-2 overflow-hidden">
+                <div id="bar-transit" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Árbol de Salida Homologado Dinámico -->
+          <div class="flex-1 bg-[var(--background)] border border-[var(--border)] rounded-2xl p-5 min-h-[340px] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-[var(--border)] mb-3">
+                <div>
+                  <h4 class="font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+                    <span>🏛️</span> Expediente Final Homologado (BOJA)
+                  </h4>
+                  <p class="text-[10px] text-[var(--muted-foreground)]">Estructura normalizada y nomenclatura oficial resultante</p>
+                </div>
+                <span id="sim-badge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-500/10 text-slate-500 border border-slate-500/20">
+                  Esperando Ejecución
+                </span>
+              </div>
+
+              <!-- Vista vacía inicial -->
+              <div id="sim-tree-empty" class="text-center py-14 text-xs text-[var(--muted-foreground)] space-y-2">
+                <svg class="w-10 h-10 mx-auto stroke-current opacity-30" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                <p>Configura los parámetros a la izquierda (o usa las opciones manuales) y pulsa en "Iniciar Proceso Multi-Agente".</p>
+              </div>
+
+              <!-- Vista Árbol Generado -->
+              <div id="sim-tree-content" class="hidden text-xs terminal-font space-y-1.5 overflow-x-auto max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Métricas al Finalizar -->
+            <div id="sim-metrics" class="hidden pt-3 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block text-[10px]">Expediente Origen:</span>
+                <span id="met-origen" class="font-bold text-slate-300">447.5 MB (12 docs)</span>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block text-[10px]">Expediente Optimizado:</span>
+                <span id="met-final" class="font-bold text-emerald-400">377.3 MB (-15.7%)</span>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block text-[10px]">Tomos Resultantes:</span>
+                <span id="met-tomos" class="font-bold text-cyan-400">22 tomos</span>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)] block text-[10px]">Límite Telemático:</span>
+                <span id="met-limite" class="font-bold text-purple-400">25 MB máx</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ================= PIE DE PÁGINA ================= -->
+  <footer class="mt-auto py-12 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-xs transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      
+      <div class="flex items-center gap-4">
+        <img src="assets/logo_nitec_solutions_darktext.png" alt="NITEC Solutions" class="h-8 w-auto block dark:hidden">
+        <img src="assets/logo_nitec_solutions.png" alt="NITEC Solutions" class="h-8 w-auto hidden dark:block">
+        <span class="text-slate-400">|</span>
+        <span class="text-slate-500 dark:text-slate-400">© 2026 NITEC Solutions · Todos los derechos reservados.</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 text-slate-600 dark:text-slate-400 font-medium">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400">Inicio</a>
+        <a href="simulador.html" class="hover:text-sky-600 dark:hover:text-sky-400">Simulador BOJA ↗</a>
+        <a href="calculadora.html" class="hover:text-sky-600 dark:hover:text-sky-400">Calculadora ROI</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="hover:text-sky-600 dark:hover:text-sky-400">Equipo</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hover:text-sky-600 dark:hover:text-sky-400">Contacto</a>
+        <a href="mailto:nitecsolutionses@gmail.com" class="hover:text-sky-600 dark:hover:text-sky-400">nitecsolutionses@gmail.com</a>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    let demoEjecutando = false;
+    let haEjecutadoDemo = false;
+    let limiteMB = 25;
+    let verExpedienteAbierto = false;
+
+    // --- DATASET REALISTA DE PROYECTO URBANÍSTICO DE GRAN TAMAÑO (12 DOCUMENTOS · 447.5 MB) ---
+    const ARCHIVOS_EXPEDIENTE = [
+      {
+        id: 'ME',
+        sub: 'ME',
+        sigla: 'ME',
+        nombreOrig: '01_Memoria_General_Justificativa_y_Normativa.pdf',
+        desc: 'Memoria Informativa, Justificativa y Ordenanzas',
+        pesoOrigMB: 38.4,
+        pesoCompMB: 32.2
+      },
+      {
+        id: 'PO1',
+        sub: 'PO',
+        sigla: 'PO_01',
+        nombreOrig: '02_Plano_Ordenacion_Estructural_Zonificacion.dwg.pdf',
+        desc: 'Plano Ordenación Estructural (Escala 1:2000 - CAD)',
+        pesoOrigMB: 68.5,
+        pesoCompMB: 57.8
+      },
+      {
+        id: 'PO2',
+        sub: 'PO',
+        sigla: 'PO_02',
+        nombreOrig: '03_Plano_Ordenacion_Pormenorizada_Alineaciones.pdf',
+        desc: 'Plano Ordenación Pormenorizada y Rasantes (1:1000)',
+        pesoOrigMB: 84.2,
+        pesoCompMB: 71.4
+      },
+      {
+        id: 'PO3',
+        sub: 'PO',
+        sigla: 'PO_03',
+        nombreOrig: '04_Plano_Calificacion_Suelo_Dotaciones_Publicas.pdf',
+        desc: 'Plano Redes Públicas y Sistemas Generales',
+        pesoOrigMB: 46.8,
+        pesoCompMB: 39.5
+      },
+      {
+        id: 'PI1',
+        sub: 'PI',
+        sigla: 'PI_01',
+        nombreOrig: '05_Plano_Informacion_Topografico_Toponimia.pdf',
+        desc: 'Plano Topográfico, Catastral y Relieve',
+        pesoOrigMB: 31.2,
+        pesoCompMB: 26.1
+      },
+      {
+        id: 'PI2',
+        sub: 'PI',
+        sigla: 'PI_02',
+        nombreOrig: '06_Plano_Ortofoto_Territorial_Raster_Vuelo_ECW.pdf',
+        desc: 'Ortofotografía Aérea Máxima Resolución (Raster)',
+        pesoOrigMB: 54.6,
+        pesoCompMB: 46.2
+      },
+      {
+        id: 'AX1',
+        sub: 'AX',
+        sigla: 'AX_01',
+        nombreOrig: '07_Catalogo_Bienes_Espacios_Protegidos_Fichas.pdf',
+        desc: 'Catálogo de Protección Patrimonial y Fichas',
+        pesoOrigMB: 42.0,
+        pesoCompMB: 35.4
+      },
+      {
+        id: 'AX2',
+        sub: 'AX',
+        sigla: 'AX_02',
+        nombreOrig: '08_Estudio_Ambiental_Estrategico_Acustico.pdf',
+        desc: 'Estudio Ambiental Estratégico y Mapa Acústico',
+        pesoOrigMB: 26.4,
+        pesoCompMB: 22.1
+      },
+      {
+        id: 'AX3',
+        sub: 'AX',
+        sigla: 'AX_03',
+        nombreOrig: '09_Estudio_Movilidad_Capacidad_Viaria.pdf',
+        desc: 'Estudio de Movilidad Sostenible y Tráfico',
+        pesoOrigMB: 18.2,
+        pesoCompMB: 15.3
+      },
+      {
+        id: 'AX4',
+        sub: 'AX',
+        sigla: 'AX_04',
+        nombreOrig: '10_Proyecto_Infraestructuras_Hidraulicas_Saneamiento.pdf',
+        desc: 'Redes de Abastecimiento, Pluviales y Media Tensión',
+        pesoOrigMB: 22.8,
+        pesoCompMB: 19.2
+      },
+      {
+        id: 'AX5',
+        sub: 'AX',
+        sigla: 'AX_05',
+        nombreOrig: '11_Estudio_Viabilidad_Economico_Financiera.pdf',
+        desc: 'Estudio de Viabilidad y Memoria de Sostenibilidad',
+        pesoOrigMB: 9.6,
+        pesoCompMB: 8.1
+      },
+      {
+        id: 'AX6',
+        sub: 'AX',
+        sigla: 'AX_06',
+        nombreOrig: '12_Documento_Sintesis_Resumen_Ejecutivo_Colegiacion.pdf',
+        desc: 'Documento Resumen y Certificado Colegiación',
+        pesoOrigMB: 4.8,
+        pesoCompMB: 4.0
+      }
+    ];
+
+    const TOTAL_ORIGINAL_MB = ARCHIVOS_EXPEDIENTE.reduce((acc, f) => acc + f.pesoOrigMB, 0);
+    const TOTAL_COMP_MB = ARCHIVOS_EXPEDIENTE.reduce((acc, f) => acc + f.pesoCompMB, 0);
+
+    function irADemo() {
+      const demoEl = document.getElementById('demo');
+      if (demoEl) demoEl.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- GESTIÓN DE MUNICIPIO (Desplegable o Manual) ---
+    function alCambiarMunicipio() {
+      const sel = document.getElementById('sim-municipio');
+      const panel = document.getElementById('panel-mun-manual');
+      if (sel.value === 'MANUAL') {
+        panel.classList.remove('hidden');
+        alEditarMunManual();
+      } else {
+        panel.classList.add('hidden');
+        const opt = sel.options[sel.selectedIndex];
+        const ine = opt.getAttribute('data-ine');
+        const mb = opt.getAttribute('data-mb');
+        document.getElementById('badge-ine').innerText = `INE: ${ine}`;
+        if (mb) {
+          fijarValorMB(parseInt(mb));
+        }
+        simLog(`> Municipio: ${sel.value} (Código INE: ${ine}).`);
+        if (haEjecutadoDemo) renderizarArbolYMetricas(limiteMB, false);
+      }
+    }
+
+    function alEditarMunManual() {
+      const nom = document.getElementById('mun-manual-nombre').value.trim() || 'Municipio';
+      const ine = document.getElementById('mun-manual-ine').value.trim() || '00000';
+      document.getElementById('badge-ine').innerText = `INE: ${ine}`;
+      simLog(`> Municipio manual: ${nom} [INE: ${ine}].`);
+      if (haEjecutadoDemo) renderizarArbolYMetricas(limiteMB, false);
+    }
+
+    function obtenerMunicipioEINE() {
+      const sel = document.getElementById('sim-municipio');
+      if (sel.value === 'MANUAL') {
+        return {
+          nombre: document.getElementById('mun-manual-nombre').value.trim() || 'Municipio_Personalizado',
+          ine: document.getElementById('mun-manual-ine').value.trim() || '29094'
+        };
+      } else {
+        const opt = sel.options[sel.selectedIndex];
+        return {
+          nombre: sel.value,
+          ine: opt.getAttribute('data-ine')
+        };
+      }
+    }
+
+    // --- GESTIÓN DE LÍMITE DE MEGABYTES (Desplegable, Input manual o Slider) ---
+    function alCambiarModoLimite() {
+      const sel = document.getElementById('sel-modo-limite');
+      if (sel.value !== 'MANUAL') {
+        fijarValorMB(parseInt(sel.value));
+      }
+    }
+
+    function alEscribirMbManual(val) {
+      let num = parseInt(val) || 25;
+      if (num < 1) num = 1;
+      fijarValorMB(num, false);
+      document.getElementById('sel-modo-limite').value = 'MANUAL';
+    }
+
+    function alMoverSliderMb(val) {
+      fijarValorMB(parseInt(val));
+    }
+
+    function fijarValorMB(num, actualizarInput = true) {
+      limiteMB = num;
+      document.getElementById('lbl-mb-val').innerText = `${limiteMB} MB`;
+      document.getElementById('slider-mb').value = Math.min(100, Math.max(5, limiteMB));
+      if (actualizarInput) {
+        document.getElementById('input-mb-manual').value = limiteMB;
+      }
+      
+      const sel = document.getElementById('sel-modo-limite');
+      const opt = Array.from(sel.options).find(o => o.value === String(limiteMB));
+      if (opt) {
+        sel.value = String(limiteMB);
+      } else {
+        sel.value = 'MANUAL';
+      }
+
+      actualizarDiagnosticoLimite(limiteMB);
+
+      if (haEjecutadoDemo && !demoEjecutando) {
+        simLog(`⚡ [Ajuste en Vivo] Límite telemático cambiado a ${limiteMB} MB. Re-estructurando expediente en tiempo real...`, 'text-cyan-400 font-semibold');
+        renderizarArbolYMetricas(limiteMB, false);
+      }
+    }
+
+    // --- DIAGNÓSTICO EN TIEMPO REAL DEL EXPEDIENTE ---
+    function actualizarDiagnosticoLimite(limMb) {
+      let exceden = 0;
+      let totalTomos = 0;
+
+      ARCHIVOS_EXPEDIENTE.forEach(f => {
+        if (f.pesoCompMB > limMb) {
+          exceden++;
+          const partes = Math.ceil(f.pesoCompMB / (limMb * 0.95));
+          totalTomos += partes;
+        } else {
+          totalTomos++;
+        }
+      });
+
+      const cumplen = ARCHIVOS_EXPEDIENTE.length - exceden;
+      const txtEl = document.getElementById('txt-impacto-limite');
+      if (txtEl) {
+        if (exceden > 0) {
+          txtEl.innerHTML = `Con límite de <strong class="text-cyan-400 font-bold">${limMb} MB</strong>: <strong class="text-amber-400 font-bold">${exceden} de 12 archivos</strong> exceden y se particionan automáticamente en <strong class="text-amber-400 font-bold">${totalTomos} tomos</strong> normalizados. <strong class="text-emerald-400 font-bold">${cumplen}</strong> cumplen íntegros.`;
+        } else {
+          txtEl.innerHTML = `Con límite holgado de <strong class="text-cyan-400 font-bold">${limMb} MB</strong>: <strong class="text-emerald-400 font-bold">Todos los 12 archivos cumplen</strong> el límite sin requerir partición (<strong class="text-emerald-400 font-bold">12 tomos íntegros</strong>).`;
+        }
+      }
+
+      if (verExpedienteAbierto) {
+        renderizarListaArchivosOrigen(limMb);
+      }
+    }
+
+    function toggleExpedienteOrigen() {
+      const panel = document.getElementById('lista-archivos-origen');
+      const btnTxt = document.getElementById('btn-toggle-exp-txt');
+      verExpedienteAbierto = !verExpedienteAbierto;
+      if (verExpedienteAbierto) {
+        panel.classList.remove('hidden');
+        btnTxt.innerHTML = '📂 Ocultar expediente de entrada (12 archivos · 447.5 MB) ▴';
+        renderizarListaArchivosOrigen(limiteMB);
+      } else {
+        panel.classList.add('hidden');
+        btnTxt.innerHTML = '📂 Ver expediente de entrada (12 archivos · 447.5 MB) ▾';
+      }
+    }
+
+    function renderizarListaArchivosOrigen(limMb) {
+      const panel = document.getElementById('lista-archivos-origen');
+      let html = '';
+      ARCHIVOS_EXPEDIENTE.forEach(f => {
+        const supera = f.pesoCompMB > limMb;
+        const partes = supera ? Math.ceil(f.pesoCompMB / (limMb * 0.95)) : 1;
+        const tamParte = supera ? (f.pesoCompMB / partes).toFixed(1) : f.pesoCompMB.toFixed(1);
+        
+        const pill = supera
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold">Divide en ${partes} tomos (~${tamParte} MB)</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">Íntegro (${f.pesoCompMB} MB)</span>`;
+
+        html += `
+          <div class="flex items-center justify-between py-1 border-b border-[var(--border)]/50 last:border-0">
+            <div class="truncate mr-2">
+              <span class="text-[var(--foreground)] font-mono font-medium">${f.nombreOrig}</span>
+              <span class="text-[var(--muted-foreground)] text-[9px] block">${f.desc} · Orig: ${f.pesoOrigMB} MB</span>
+            </div>
+            <div class="flex-shrink-0">${pill}</div>
+          </div>
+        `;
+      });
+      panel.innerHTML = html;
+    }
+
+    // --- GESTIÓN DEL TIPO DE PROYECTO BOJA (Desplegable o Manual) ---
+    function alCambiarTipoProyecto() {
+      const sel = document.getElementById('sim-tipo');
+      const panel = document.getElementById('panel-tipo-manual');
+      if (sel.value === 'MANUAL') {
+        panel.classList.remove('hidden');
+        alEditarTipoManual();
+      } else {
+        panel.classList.add('hidden');
+        simLog(`> Instrumento urbanístico BOJA: ${sel.value}.`);
+        if (haEjecutadoDemo) renderizarArbolYMetricas(limiteMB, false);
+      }
+    }
+
+    function alEditarTipoManual() {
+      const txt = document.getElementById('tipo-manual-txt').value.trim().toUpperCase() || 'PROY';
+      simLog(`> Instrumento personalizado manual: ${txt}.`);
+      if (haEjecutadoDemo) renderizarArbolYMetricas(limiteMB, false);
+    }
+
+    function obtenerTipoProyecto() {
+      const sel = document.getElementById('sim-tipo');
+      if (sel.value === 'MANUAL') {
+        return document.getElementById('tipo-manual-txt').value.trim().toUpperCase() || 'PROY_PERSONALIZADO';
+      }
+      return sel.value;
+    }
+
+    function obtenerFase() {
+      return document.getElementById('sim-fase').value;
+    }
+
+    function obtenerSubambito() {
+      const txt = document.getElementById('sim-subambito').value.trim().toUpperCase();
+      return txt ? txt : 'UE04';
+    }
+
+    function simLog(txt, color = '') {
+      const logs = document.getElementById('sim-logs');
+      const d = document.createElement('div');
+      if (color) d.className = color;
+      const h = new Date().toLocaleTimeString();
+      d.innerText = `[${h}] ${txt}`;
+      logs.appendChild(d);
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    // --- RENDERIZADOR COMPLETO DEL ÁRBOL BOJA Y MÉTRICAS ---
+    function renderizarArbolYMetricas(limMb, animar = true) {
+      const { ine } = obtenerMunicipioEINE();
+      const tipo = obtenerTipoProyecto();
+      const fase = obtenerFase();
+      const subambito = obtenerSubambito();
+      const fecha = '20260514';
+      const codRaiz = `${ine}_${tipo}_${subambito}_${fase}_${fecha}`;
+
+      document.getElementById('sim-tree-empty').classList.add('hidden');
+      const tree = document.getElementById('sim-tree-content');
+      tree.classList.remove('hidden');
+
+      const carpetas = [
+        { cod: 'ME', titulo: 'Memoria Informativa, Justificativa y Normas', archivos: [] },
+        { cod: 'PO', titulo: 'Planos de Ordenación (Estructural y Pormenorizada)', archivos: [] },
+        { cod: 'PI', titulo: 'Planos de Información (Topografía y Ortofoto)', archivos: [] },
+        { cod: 'AX', titulo: 'Anexos Técnicos y Estudios Sectoriales', archivos: [] }
+      ];
+
+      let totalTomos = 0;
+      let totalExceden = 0;
+
+      ARCHIVOS_EXPEDIENTE.forEach(f => {
+        const carpeta = carpetas.find(c => c.cod === f.sub);
+        const supera = f.pesoCompMB > limMb;
+        if (supera) {
+          totalExceden++;
+          const numPartes = Math.ceil(f.pesoCompMB / (limMb * 0.95));
+          totalTomos += numPartes;
+          const tamParte = (f.pesoCompMB / numPartes).toFixed(1);
+          const partes = [];
+          for (let i = 1; i <= numPartes; i++) {
+            const tomoStr = String(i).padStart(2, '0');
+            const totalStr = String(numPartes).padStart(2, '0');
+            partes.push({
+              nombreNorm: `${ine}_${tipo}_${subambito}_${fase}_${f.sigla}_${fecha}_${tomoStr}_${totalStr}.pdf`,
+              tomo: `${i}/${numPartes}`,
+              pesoMB: tamParte,
+              esTomo: true
+            });
+          }
+          carpeta.archivos.push({ info: f, partes });
+        } else {
+          totalTomos++;
+          carpeta.archivos.push({
+            info: f,
+            partes: [{
+              nombreNorm: `${ine}_${tipo}_${subambito}_${fase}_${f.sigla}_${fecha}.pdf`,
+              pesoMB: f.pesoCompMB.toFixed(1),
+              esTomo: false
+            }]
+          });
+        }
+      });
+
+      let treeHtml = `<div class="font-bold text-emerald-400">/${codRaiz}/ <span class="text-[10px] text-slate-400 font-normal">(Raíz del Expediente Homologado)</span></div>`;
+
+      carpetas.forEach(c => {
+        const nomSubcarpeta = `${ine}_${tipo}_${subambito}_${fase}_${c.cod}_${fecha}`;
+        treeHtml += `
+          <div class="ml-3 mt-1.5 font-semibold text-[var(--foreground)] flex items-center gap-1.5">
+            <span class="text-indigo-400">📁</span> ${nomSubcarpeta}/ 
+            <span class="text-[10px] text-[var(--muted-foreground)] font-normal">(${c.titulo})</span>
+          </div>
+        `;
+
+        c.archivos.forEach(item => {
+          item.partes.forEach(p => {
+            if (p.esTomo) {
+              treeHtml += `
+                <div class="ml-7 text-amber-400 font-medium py-0.5 flex items-center justify-between pr-2">
+                  <span class="truncate">${p.nombreNorm}</span>
+                  <span class="text-[10px] text-amber-300 font-mono flex-shrink-0 ml-2">(${p.pesoMB} MB · Tomo ${p.tomo})</span>
+                </div>
+              `;
+            } else {
+              treeHtml += `
+                <div class="ml-7 text-emerald-400 font-medium py-0.5 flex items-center justify-between pr-2">
+                  <span class="truncate">${p.nombreNorm}</span>
+                  <span class="text-[10px] text-emerald-300 font-mono flex-shrink-0 ml-2">(${p.pesoMB} MB · Entero)</span>
+                </div>
+              `;
+            }
+          });
+        });
+      });
+
+      treeHtml += `
+        <div class="ml-3 mt-2 font-semibold text-cyan-400 flex items-center justify-between pr-2">
+          <span>${codRaiz}_informe_empaquetado.json</span>
+          <span class="text-[10px] text-cyan-300 font-mono">(Índice + Hash SHA-256 + Metadatos BOJA)</span>
+        </div>
+      `;
+
+      tree.innerHTML = treeHtml;
+
+      document.getElementById('sim-metrics').classList.remove('hidden');
+      document.getElementById('met-origen').innerText = `${TOTAL_ORIGINAL_MB.toFixed(1)} MB (12 docs)`;
+      document.getElementById('met-final').innerText = `${TOTAL_COMP_MB.toFixed(1)} MB (-15.7%)`;
+      document.getElementById('met-tomos').innerText = `${totalTomos} tomos normalizados`;
+      document.getElementById('met-limite').innerText = `${limMb} MB máx`;
+
+      document.getElementById('sim-badge').innerText = 'Homologado BOJA (0 Errores)';
+      document.getElementById('sim-badge').className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30';
+    }
+
+    // --- SIMULACIÓN MULTI-AGENTE COMPLETA ---
+    async function ejecutarDemo() {
+      if (demoEjecutando) return;
+      demoEjecutando = true;
+
+      const { nombre: mun, ine } = obtenerMunicipioEINE();
+      const tipo = obtenerTipoProyecto();
+      const fase = obtenerFase();
+      const subambito = obtenerSubambito();
+      const limMb = limiteMB;
+      const fecha = '20260514';
+
+      const btn = document.getElementById('btn-simular');
+      document.getElementById('sim-btn-text').innerText = 'Procesando Pipeline...';
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      document.getElementById('sim-tree-empty').classList.remove('hidden');
+      document.getElementById('sim-tree-content').classList.add('hidden');
+      document.getElementById('sim-metrics').classList.add('hidden');
+      document.getElementById('sim-badge').innerText = 'Procesando...';
+      document.getElementById('sim-badge').className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-500 border border-cyan-500/20';
+
+      ['find', 'flow', 'transit'].forEach(a => {
+        document.getElementById(`bar-${a}`).style.width = '0%';
+        document.getElementById(`st-${a}`).innerText = 'En espera';
+        document.getElementById(`demo-${a}`).className = 'bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3.5 transition-all text-center';
+      });
+
+      simLog('================================================', 'text-cyan-400');
+      simLog(`INICIANDO NITEC ONE: ${mun} · Instrumento: ${tipo} (${subambito})`, 'text-cyan-400 font-bold');
+      simLog(`Resolución geográfica: ${mun} -> Código INE: ${ine}.`);
+      await sleep(450);
+
+      // --- FIND ---
+      document.getElementById('demo-find').classList.add('agent-glow-find', 'border-cyan-500');
+      document.getElementById('st-find').innerText = 'Escaneando...';
+      document.getElementById('st-find').className = 'text-xs font-bold text-cyan-500 animate-pulse';
+      document.getElementById('bar-find').style.width = '50%';
+      simLog('[FIND] Leyendo carátula y cartelas técnicas de planos:');
+      await sleep(500);
+      simLog(`   Detectados 12 documentos técnicos de gran formato (${TOTAL_ORIGINAL_MB.toFixed(1)} MB en origen).`);
+      simLog(`   Fase administrativa detectada: ${fase} (${fecha}).`);
+      simLog(`   Ámbito identificado en cajetines: ${subambito}.`);
+      simLog('   12 documentos clasificados en 4 familias BOJA (Memoria, Planos Ord., Planos Inf., Anexos).');
+      document.getElementById('bar-find').style.width = '100%';
+      document.getElementById('st-find').innerText = 'Completado';
+      document.getElementById('st-find').className = 'text-xs font-bold text-cyan-500';
+      await sleep(400);
+
+      // --- FLOW ---
+      document.getElementById('demo-flow').classList.add('agent-glow-flow', 'border-purple-500');
+      document.getElementById('st-flow').innerText = 'Auditando...';
+      document.getElementById('st-flow').className = 'text-xs font-bold text-purple-500 animate-pulse';
+      document.getElementById('bar-flow').style.width = '50%';
+      simLog('⚖️ [FLOW] Aplicando marco regulatorio del BOJA y sede electrónica:');
+      await sleep(450);
+      simLog(`   Marco legal cargado para instrumento: ${tipo} (BOJA).`);
+      simLog(`   Límite de entrega fijado para este ayuntamiento: ${limMb} MB.`);
+
+      let cuentaExceden = 0;
+      let cuentaTomos = 0;
+      ARCHIVOS_EXPEDIENTE.forEach(f => {
+        if (f.pesoCompMB > limMb) {
+          cuentaExceden++;
+          cuentaTomos += Math.ceil(f.pesoCompMB / (limMb * 0.95));
+        } else {
+          cuentaTomos++;
+        }
+      });
+
+      if (cuentaExceden > 0) {
+        simLog(`   Diagnóstico FLOW: ${cuentaExceden} de 12 archivos exceden ${limMb} MB. Se activa particionado normativo en ${cuentaTomos} tomos.`, 'text-amber-400 font-semibold');
+      } else {
+        simLog(`   Diagnóstico FLOW: Todos los archivos cumplen < ${limMb} MB (no requiere partición).`, 'text-emerald-400 font-semibold');
+      }
+
+      document.getElementById('bar-flow').style.width = '100%';
+      document.getElementById('st-flow').innerText = 'Completado';
+      document.getElementById('st-flow').className = 'text-xs font-bold text-purple-500';
+      await sleep(400);
+
+      // --- TRANSIT ---
+      document.getElementById('demo-transit').classList.add('agent-glow-transit', 'border-emerald-500');
+      document.getElementById('st-transit').innerText = 'Empaquetando...';
+      document.getElementById('st-transit').className = 'text-xs font-bold text-emerald-500 animate-pulse';
+      document.getElementById('bar-transit').style.width = '50%';
+      simLog('[TRANSIT] Optimizando, particionando y empaquetando:');
+      await sleep(500);
+      simLog(`   Compresión inteligente sin pérdida: de ${TOTAL_ORIGINAL_MB.toFixed(1)} MB a ${TOTAL_COMP_MB.toFixed(1)} MB (-15.7%).`);
+      
+      ARCHIVOS_EXPEDIENTE.forEach(f => {
+        if (f.pesoCompMB > limMb) {
+          const nPartes = Math.ceil(f.pesoCompMB / (limMb * 0.95));
+          simLog(`   ↳ Particionado [${f.sigla}]: ${f.nombreOrig} (${f.pesoCompMB} MB) ➔ ${nPartes} tomos (_01_${String(nPartes).padStart(2,'0')} a _${String(nPartes).padStart(2,'0')}_${String(nPartes).padStart(2,'0')})`, 'text-amber-400');
+        }
+      });
+
+      const codRaiz = `${ine}_${tipo}_${subambito}_${fase}_${fecha}`;
+      simLog(`   Estructura de carpetas normalizada y sellado criptográfico SHA-256.`);
+      simLog(`   Carpeta raíz generada: /${codRaiz}/`);
+      document.getElementById('bar-transit').style.width = '100%';
+      document.getElementById('st-transit').innerText = 'Completado';
+      document.getElementById('st-transit').className = 'text-xs font-bold text-emerald-500';
+
+      haEjecutadoDemo = true;
+      renderizarArbolYMetricas(limMb, true);
+
+      simLog('🎉 EXPEDIENTE FINAL HOMOLOGADO PARA TRAMITACIÓN (100% CONFORME BOJA)', 'text-emerald-400 font-bold');
+      simLog('================================================', 'text-cyan-400');
+
+      document.getElementById('sim-btn-text').innerText = '▶ Re-ejecutar Proceso Multi-Agente';
+      btn.classList.remove('opacity-60', 'cursor-not-allowed');
+      demoEjecutando = false;
+    }
+
+    actualizarDiagnosticoLimite(limiteMB);
+
+    // --- CALCULADORA DE RENTABILIDAD & IMPACTO ECONÓMICO REAL ---
+    const PRESETS_ROI = {
+      pequeno: { proy: 12, horas: 4.0, coste: 38 },
+      mediano: { proy: 28, horas: 5.0, coste: 42 },
+      consultora: { proy: 75, horas: 6.5, coste: 48 }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        actualizarDiagnosticoLimite(limiteMB);
+        renderizarArbolYMetricas(limiteMB, false);
+        simLog('Consola de Homologación BOJA inicializada correctamente.', 'text-sky-400 font-bold');
+        simLog('Expediente de prueba: Estudio de Detalle (ED) - Málaga (INE: 29067).');
+        simLog('Límite de sede telemática activo: ' + limiteMB + ' MB por archivo.');
+        simLog('Estructura normalizada y particionada lista en el panel derecho.');
+      } catch (err) {
+        console.error('Error al inicializar el simulador:', err);
+      }
+    });
+  </script>
+
+</body>
+</html>

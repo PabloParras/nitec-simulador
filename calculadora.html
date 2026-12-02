@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth overflow-x-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Ahorro y Rentabilidad | NITEC Solutions</title>
+  <meta name="description" content="Plataforma de Inteligencia Artificial para ingeniería y arquitectura. Partición algorítmica de expedientes, verificación de cajetines y homologación conforme a normativa BOJA.">
+  <meta name="keywords" content="IA ingeniería, gestión documental BOJA, partición de expedientes, visado colegial, arquitectura Málaga, NITEC One">
+  <meta name="author" content="NITEC Solutions">
+  
+  <!-- Open Graph / Redes Sociales & Previsualización -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NITEC Solutions | IA para Ingeniería y Homologación BOJA">
+  <meta property="og:description" content="Automatiza la partición de tomos, lectura de cajetines y cumplimiento en sedes telemáticas. De 5 horas a menos de 1 minuto, 100% On-Premise.">
+  <meta property="og:image" content="assets/imagen_portada_live.png">
+  <meta property="og:locale" content="es_ES">
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NITEC Solutions | IA para Ingeniería y Homologación BOJA">
+  <meta name="twitter:description" content="Partición algorítmica y gestión documental técnica para proyectos de ingeniería y urbanismo.">
+  <meta name="twitter:image" content="assets/imagen_portada_live.png">
+
+  <!-- Schema.org Datos Estructurados -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "NITEC One",
+    "operatingSystem": "All (Local / On-Premise)",
+    "applicationCategory": "BusinessApplication",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "description": "Plataforma de IA especializada en gestión documental técnica, partición algorítmica y homologación BOJA."
+  }
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --brand: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-light: #e0f2fe;
+    }
+    .dark {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-subtle: #1e293b;
+      --border-color: #27354f;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --brand: #38bdf8;
+      --brand-hover: #0284c7;
+      --brand-light: rgba(56, 189, 248, 0.12);
+    }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .bg-grid-light {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    }
+    .dark .bg-grid-light {
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+    .terminal-font { font-family: 'JetBrains Mono', monospace; }
+  </style>
+
+  <script>
+    if (localStorage.theme === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+    
+    function toggleTheme() {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.theme = 'light';
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.theme = 'dark';
+      }
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      const icons = document.querySelectorAll('.theme-icon-indicator');
+      const isDark = document.documentElement.classList.contains('dark');
+      icons.forEach(icon => {
+        icon.innerText = isDark ? '☀️' : '🌙';
+      });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const icon = document.getElementById('mobile-menu-icon');
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>';
+      } else {
+        menu.classList.add('hidden');
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', updateThemeButton);
+  </script>
+</head>
+<body class="selection:bg-sky-500 selection:text-white overflow-x-hidden">
+
+  <!-- ================= NAVEGACIÓN SUPERIOR ================= -->
+  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logotipo oficial adaptable -->
+      <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="flex items-center mr-6 sm:mr-10 shrink-0" title="NITEC Solutions · Inicio">
+        <img src="assets/logo_nitec_solutions_darktext.png" alt="NITEC Solutions" class="h-9 sm:h-11 w-auto object-contain block dark:hidden transition-transform hover:scale-105">
+        <img src="assets/logo_nitec_solutions.png" alt="NITEC Solutions" class="h-9 sm:h-11 w-auto object-contain hidden dark:block transition-transform hover:scale-105">
+      </a>
+
+      <!-- Menú de Enlaces entre páginas (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold text-slate-700 dark:text-slate-300">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Inicio</a>
+        <a href="simulador.html" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors flex items-center gap-1.5 group">
+          <span>Simulador BOJA</span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 group-hover:scale-105 transition-transform">Demo</span>
+        </a>
+        <a href="calculadora.html" class="text-sky-600 dark:text-sky-400 font-bold border-b-2 border-sky-600 dark:border-sky-400 pb-0.5">Calculadora ROI</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Equipo</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Contacto</a>
+      </nav>
+
+      <!-- Botones de Acción y Selectores -->
+      <div class="flex items-center gap-3 shrink-0">
+        
+        <!-- Toggle Modo Claro / Oscuro -->
+        <button onclick="toggleTheme()" id="btn-theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Cambiar tema Claro / Oscuro" aria-label="Cambiar tema Claro / Oscuro">
+          <span class="theme-icon-indicator text-sm font-mono font-bold">🌙</span>
+        </button>
+
+        <!-- LinkedIn Corporativo -->
+        <a href="https://www.linkedin.com/company/nitecsolutions/about/?viewAsMember=true" target="_blank" rel="noopener noreferrer" title="LinkedIn NITEC Solutions" class="hidden sm:flex p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition items-center justify-center" aria-label="Perfil LinkedIn">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+        </a>
+
+        <!-- Botón Contactar / Solicitud -->
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hidden sm:flex px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 shadow-sm transition items-center gap-1.5">
+          <span>Contactar</span>
+        </a>
+
+        <!-- Botón Menú Móvil (Hamburguesa) -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Abrir menú de navegación">
+          <svg id="mobile-menu-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Menú Desplegable Móvil -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/98 dark:bg-slate-950/98 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3 transition-all">
+      <div class="flex flex-col space-y-2 font-semibold text-sm">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-between">
+          <span>Inicio</span>
+          <span>•</span>
+        </a>
+        <a href="simulador.html" class="px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-between">
+          <span>Simulador BOJA</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 font-mono">Demo</span>
+        </a>
+        <a href="calculadora.html" class="px-3 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 font-bold flex items-center justify-between"><span>Calculadora ROI</span><span>•</span></a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Equipo Directivo
+        </a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Contacto Directo
+        </a>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <a href="https://www.linkedin.com/company/nitecsolutions/about/?viewAsMember=true" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 text-center text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          LinkedIn Oficial
+        </a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="flex-1 py-2.5 text-center text-xs font-bold rounded-xl text-white bg-sky-600 hover:bg-sky-700">
+          Solicitar Demo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+  <!-- ================= CALCULADORA DE RENTABILIDAD & ROI ================= -->
+  <section id="calculadora" class="py-20 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 scroll-mt-24">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center mb-10">
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-mono">
+          Impacto Económico Demostrable
+        </span>
+        <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-3">
+          Calculadora de Ahorro y Rentabilidad
+        </h2>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">
+          Ajusta los parámetros de tu estudio u oficina técnica para calcular el retorno de inversión anual.
+        </p>
+      </div>
+
+      <div class="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md">
+        <div class="space-y-6 mb-8">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Expedientes técnicos tramitados al año:</label>
+              <span id="roi-val-proyectos" class="text-sm font-mono font-bold text-sky-600 dark:text-sky-400">28 proyectos</span>
+            </div>
+            <input type="range" id="roi-in-proyectos" min="5" max="150" value="28" oninput="actualizarCalculosROI()" class="w-full accent-sky-600 cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Horas de preparación y partición manual por expediente:</label>
+              <span id="roi-val-horas" class="text-sm font-mono font-bold text-sky-600 dark:text-sky-400">5.0 horas</span>
+            </div>
+            <input type="range" id="roi-in-horas" min="1" max="10" step="0.5" value="5.0" oninput="actualizarCalculosROI()" class="w-full accent-sky-600 cursor-pointer">
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Coste medio por hora técnica (€/h):</label>
+              <span id="roi-val-coste" class="text-sm font-mono font-bold text-sky-600 dark:text-sky-400">42 € / h</span>
+            </div>
+            <input type="range" id="roi-in-coste" min="25" max="80" step="1" value="42" oninput="actualizarCalculosROI()" class="w-full accent-sky-600 cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Resultados Cuantitativos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-slate-200 dark:border-slate-800 mb-6">
+          <div class="p-6 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-center">
+            <span class="text-xs font-bold text-emerald-800 dark:text-emerald-400 block mb-1">Ahorro Económico Neto Estimado</span>
+            <div id="roi-out-dinero" class="text-4xl font-black font-mono text-emerald-600 dark:text-emerald-400">5.880 €</div>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-1">ahorro recurrente directo por año</span>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-center">
+            <span class="text-xs font-bold text-sky-800 dark:text-sky-400 block mb-1">Tiempo de Ingeniería Recuperado</span>
+            <div id="roi-out-horas" class="text-4xl font-black font-mono text-sky-600 dark:text-sky-400">140 h</div>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-1">horas devueltas a diseño y proyectos reales</span>
+          </div>
+        </div>
+
+        <!-- Conversión Directa desde la Calculadora -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs text-slate-600 dark:text-slate-300 text-center sm:text-left">
+            ¿Quieres auditar un expediente real de tu estudio y certificar este ahorro sin compromiso?
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+            <a href="simulador.html" class="px-4 py-2.5 rounded-xl font-bold text-xs border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Abrir Simulador BOJA →</a>
+            <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 shrink-0 transition">
+            Solicitar Auditoría Gratuita
+          </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  </main>
+
+  <!-- ================= PIE DE PÁGINA (FOOTER INSTITUCIONAL) ================= -->
+  <footer class="mt-auto py-12 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-xs transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      
+      <div class="flex items-center gap-4">
+        <img src="assets/logo_nitec_solutions_darktext.png" alt="NITEC Solutions" class="h-8 w-auto block dark:hidden">
+        <img src="assets/logo_nitec_solutions.png" alt="NITEC Solutions" class="h-8 w-auto hidden dark:block">
+        <span class="text-slate-400">|</span>
+        <span class="text-slate-500 dark:text-slate-400">© 2026 NITEC Solutions · Campus de Teatinos, Universidad de Málaga.</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 text-slate-600 dark:text-slate-400 font-medium">
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/" class="hover:text-sky-600 dark:hover:text-sky-400">Inicio</a>
+        <a href="simulador.html" class="hover:text-sky-600 dark:hover:text-sky-400">Simulador BOJA ↗</a>
+        <a href="calculadora.html" class="text-sky-600 dark:text-sky-400 font-bold">Calculadora ROI</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/equipo/" class="hover:text-sky-600 dark:hover:text-sky-400">Equipo</a>
+        <a href="https://labproyectos.etsit.uma.es/nitecsolutions/contacto/" class="hover:text-sky-600 dark:hover:text-sky-400">Contacto</a>
+        <a href="mailto:contacto@nitecsolutions.es" class="hover:text-sky-600 dark:hover:text-sky-400 font-mono text-sky-600 dark:text-sky-400">contacto@nitecsolutions.es</a>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    function actualizarCalculosROI() {
+      const proyectos = parseFloat(document.getElementById('roi-in-proyectos').value) || 28;
+      const horas = parseFloat(document.getElementById('roi-in-horas').value) || 5.0;
+      const coste = parseFloat(document.getElementById('roi-in-coste').value) || 42;
+
+      document.getElementById('roi-val-proyectos').innerText = proyectos + ' proyectos';
+      document.getElementById('roi-val-horas').innerText = horas.toFixed(1) + ' horas';
+      document.getElementById('roi-val-coste').innerText = coste + ' € / h';
+
+      const totalHoras = Math.round(proyectos * horas);
+      const totalDinero = Math.round(totalHoras * coste);
+
+      document.getElementById('roi-out-dinero').innerText = totalDinero.toLocaleString('es-ES') + ' €';
+      document.getElementById('roi-out-horas').innerText = totalHoras.toLocaleString('es-ES') + ' h';
+    }
+    document.addEventListener('DOMContentLoaded', actualizarCalculosROI);
+  </script>
+
+</body>
+</html>
